@@ -26,24 +26,39 @@
     <button onclick="runCalculation()">계산하기</button>
 
     <script>
-        async function runCalculation() {
-            const input = document.getElementById('inputText').value;
-            const outputArea = document.getElementById('outputText');
-            outputArea.value = "계산 중...";
+            async function runCalculation() {
+                const input = document.getElementById('inputText').value;
+                const outputArea = document.getElementById('outputText');
 
-            try {
-                const response = await fetch('/api/calculate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: input })
-                });
-                const data = await response.json();
-                outputArea.value = data.result || "";
-            } catch (err) {
-                alert("계산 중 오류가 발생했습니다.");
-                outputArea.value = "";
+                if (!input.trim()) {
+                    alert("숫자를 입력해주세요.");
+                    return;
+                }
+
+                outputArea.value = "계산 중...";
+
+                try {
+                    const response = await fetch('/api/calculate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: input })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        // 백엔드에서 넘겨준 상세 에러 출력
+                        alert(`오류 (${response.status}): ${data.detail || '알 수 없는 오류'}`);
+                        outputArea.value = "";
+                        return;
+                    }
+
+                    outputArea.value = data.result || "";
+                } catch (err) {
+                    alert("네트워크 오류 또는 서버에 연결할 수 없습니다.");
+                    outputArea.value = "";
+                }
             }
-        }
     </script>
 </body>
 </html>
